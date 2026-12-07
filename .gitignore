@@ -1,0 +1,8 @@
+.env
+*.log
+**/node_modules/
+**/dist/
+**/__pycache__/
+.venv/
+client/android/
+desktop/release/
