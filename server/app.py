@@ -65,7 +65,7 @@ async def class_vector(client, text):
 
 async def search_worker():
     ready = False
-    async with httpx.AsyncClient(timeout=10) as client:
+    async with httpx.AsyncClient(timeout=10, trust_env=False) as client:
         while True:
             try:
                 if ES and not ready:
@@ -339,7 +339,7 @@ async def search(user: User, q: Annotated[str, Query(min_length=1, max_length=30
         if not EMBED:
             raise HTTPException(503, "Семантический поиск не включён")
         try:
-            async with httpx.AsyncClient() as client:
+            async with httpx.AsyncClient(trust_env=False) as client:
                 vector = await class_vector(client, q)
         except (httpx.HTTPError, ValueError, IndexError):
             raise HTTPException(503, "Сервис векторного поиска пока недоступен")
@@ -348,7 +348,7 @@ async def search(user: User, q: Annotated[str, Query(min_length=1, max_length=30
             (channel_id, vector))}
     if ES:
         try:
-            async with httpx.AsyncClient(timeout=3) as client:
+            async with httpx.AsyncClient(timeout=3, trust_env=False) as client:
                 response = await client.post(f"{ES}/{INDEX}/_search", json={"size": 30, "query": {"bool": {
                     "filter": [{"term": {"channel_id": channel_id}}], "must": [{"match": {"body": q}}]
                 }}})

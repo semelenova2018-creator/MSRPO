@@ -14,7 +14,7 @@ password = secrets.token_urlsafe(16)
 
 
 async def main():
-    async with httpx.AsyncClient(base_url=URL, timeout=15) as client:
+    async with httpx.AsyncClient(base_url=URL, timeout=15, trust_env=False) as client:
         async def submit(path, **payload):
             response = await client.post(path, json=payload)
             response.raise_for_status()
@@ -37,7 +37,7 @@ async def main():
         channel = res.json()["id"]
         path = f"/api/channels/{channel}/messages"
         socket = URL.replace("http://", "ws://", 1) + f"/api/ws/{channel}"
-        async with websockets.connect(socket, origin=URL) as ws:
+        async with websockets.connect(socket, origin=URL, proxy=None) as ws:
             await ws.send(second)
             assert '"ready"' in await asyncio.wait_for(ws.recv(), 5)
             res = await client.post(path, headers=a, json={"body":"Проверка доставки " + tag})
