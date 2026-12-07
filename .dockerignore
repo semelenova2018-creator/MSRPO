@@ -1,0 +1,7 @@
+.git
+.env
+**/node_modules
+**/dist
+client/android
+desktop/release
+**/__pycache__

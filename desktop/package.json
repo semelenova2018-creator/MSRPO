@@ -1,0 +1,32 @@
+{
+  "name": "msrpo-desktop",
+  "version": "1.0.0",
+  "description": "MSRPO Chat for Windows",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "39.8.10",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "ru.msrpo.chat.desktop",
+    "productName": "MSRPO Chat",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "launcher.html",
+      "launcher.js"
+    ],
+    "win": {
+      "target": "portable",
+      "artifactName": "MSRPO-Chat-Windows.${ext}",
+      "signAndEditExecutable": false
+    }
+  }
+}

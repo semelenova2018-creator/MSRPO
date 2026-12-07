@@ -1,0 +1,7 @@
+services:
+  api:
+    environment:
+      EMBEDDING_URL: http://embeddings:80
+    depends_on:
+      embeddings:
+        condition: service_started
