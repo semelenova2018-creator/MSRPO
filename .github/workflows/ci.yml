@@ -1,7 +1,7 @@
 name: Chat checks and builds
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -69,8 +69,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Prepare Android SDK 35
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$manager"
+          set +o pipefail
+          yes | "$manager" --sdk_root="$sdk" --licenses > /tmp/msrpo-android-licenses.log
+          set -o pipefail
+          "$manager" --sdk_root="$sdk" "platforms;android-35" "build-tools;35.0.0" platform-tools
+          printf 'ANDROID_HOME=%s\n' "$sdk" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run build
       - run: node scripts/android.mjs --lan
